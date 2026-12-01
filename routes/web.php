@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin\AreaController;
 use App\Http\Controllers\Admin\UnitController;
 use App\Http\Controllers\AmendmentController;
+use App\Http\Controllers\CommitteeOpinionController;
+use App\Http\Controllers\CommitteeRequestController;
 use App\Http\Controllers\InitiativeController;
 use App\Http\Controllers\IssueController;
 use App\Http\Controllers\ProfileController;
@@ -37,6 +39,9 @@ Route::middleware('auth')->group(function () {
     Route::post('initiatives/{initiative}/amendments', [AmendmentController::class, 'store'])->name('amendments.store');
     Route::post('amendments/{amendment}/decide', [AmendmentController::class, 'decide'])->name('amendments.decide');
     Route::post('amendments/{amendment}/support', [AmendmentController::class, 'support'])->name('amendments.support');
+
+    Route::post('issues/{issue}/committee-request', [CommitteeRequestController::class, 'store'])->name('committee-requests.store');
+    Route::post('panels/{panel}/opinion', [CommitteeOpinionController::class, 'store'])->name('committee-opinions.store');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Issue extends Model
 {
@@ -74,6 +75,16 @@ class Issue extends Model
     public function votes(): HasMany
     {
         return $this->hasMany(Vote::class);
+    }
+
+    public function committeeRequests(): HasMany
+    {
+        return $this->hasMany(CommitteeRequest::class);
+    }
+
+    public function committeePanels(): MorphMany
+    {
+        return $this->morphMany(RandomPanel::class, 'subject');
     }
 
     public function winningInitiative(): BelongsTo

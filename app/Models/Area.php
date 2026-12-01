@@ -18,12 +18,15 @@ class Area extends Model
         'name',
         'description',
         'quorum_percent',
+        'committee_quorum_percent',
+        'panel_size',
     ];
 
     protected function casts(): array
     {
         return [
             'quorum_percent' => 'decimal:1',
+            'committee_quorum_percent' => 'decimal:1',
         ];
     }
 

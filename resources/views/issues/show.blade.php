@@ -18,6 +18,30 @@
             </div>
 
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
+                <h3 class="font-medium mb-2">{{ __('Commissione tecnica') }}</h3>
+
+                @forelse ($issue->committeePanels as $panel)
+                    @if ($panel->opinion)
+                        <p class="text-sm">{{ $panel->opinion->body }}</p>
+                    @else
+                        <p class="text-sm text-gray-500">{{ __('Pannello sorteggiato, parere in preparazione.') }}</p>
+                        @if ($panel->members->contains(auth()->id()))
+                            <form method="POST" action="{{ route('committee-opinions.store', $panel) }}" class="flex gap-2 mt-2">
+                                @csrf
+                                <x-text-input name="body" placeholder="{{ __('Pubblica il parere (rischi e benefici)') }}" class="flex-1 text-sm" />
+                                <button class="underline text-sm">{{ __('Pubblica') }}</button>
+                            </form>
+                        @endif
+                    @endif
+                @empty
+                    <form method="POST" action="{{ route('committee-requests.store', $issue) }}">
+                        @csrf
+                        <button class="underline text-sm">{{ __('Richiedi una commissione tecnica') }}</button>
+                    </form>
+                @endforelse
+            </div>
+
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
                 <div class="flex justify-between items-center mb-4">
                     <h3 class="font-medium">{{ __('Initiative') }}</h3>
                     <a href="#new-initiative" class="underline text-sm">{{ __('Proponi una initiative') }}</a>
