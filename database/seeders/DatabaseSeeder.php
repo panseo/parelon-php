@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Member;
+use App\Models\Unit;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -18,6 +19,21 @@ class DatabaseSeeder extends Seeder
             'email' => 'admin@parelon.test',
         ]);
 
-        Member::factory(9)->create();
+        $members = Member::factory(9)->create();
+
+        $unit = Unit::create([
+            'name' => 'Regione Lazio',
+            'description' => 'Unit di esempio per lo sviluppo locale.',
+        ]);
+
+        $area = $unit->areas()->create([
+            'name' => 'Sanità',
+            'description' => 'Area di esempio per lo sviluppo locale.',
+            'quorum_percent' => 10,
+        ]);
+
+        $area->members()->attach(
+            $members->pluck('id')->mapWithKeys(fn ($id) => [$id => ['joined_at' => now()]])
+        );
     }
 }
