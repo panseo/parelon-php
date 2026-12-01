@@ -15,6 +15,21 @@
                     @endif
                 </p>
                 <p class="mt-4">{{ $issue->description }}</p>
+
+                <div class="mt-3 flex flex-wrap gap-2 items-center">
+                    @foreach ($issue->tags as $tag)
+                        <form method="POST" action="{{ route('tags.destroy', [$issue, $tag]) }}">
+                            @csrf
+                            @method('DELETE')
+                            <button class="text-sm text-gray-500 underline">#{{ $tag->name }}</button>
+                        </form>
+                    @endforeach
+                    <form method="POST" action="{{ route('tags.store', $issue) }}" class="flex gap-1">
+                        @csrf
+                        <x-text-input name="name" class="text-sm" placeholder="{{ __('tag') }}" />
+                        <button class="text-sm underline">{{ __('+') }}</button>
+                    </form>
+                </div>
             </div>
 
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">

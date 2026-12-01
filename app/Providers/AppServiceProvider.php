@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Amendment;
+use App\Models\CommitteeOpinion;
+use App\Models\Initiative;
 use App\Models\Issue;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
@@ -25,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
         // (random_panels.subject_type), invece del nome di classe completo.
         Relation::enforceMorphMap([
             'issue' => Issue::class,
+            'initiative' => Initiative::class,
+            'amendment' => Amendment::class,
+            'committee_opinion' => CommitteeOpinion::class,
         ]);
     }
 }

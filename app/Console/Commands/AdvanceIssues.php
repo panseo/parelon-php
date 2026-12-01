@@ -5,6 +5,8 @@ namespace App\Console\Commands;
 use App\Models\Amendment;
 use App\Models\Area;
 use App\Models\Issue;
+use App\Models\Notification;
+use App\Services\NotificationService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -20,8 +22,12 @@ class AdvanceIssues extends Command
 
     protected $description = 'Avanza le fasi delle issue scadute e fa scorrere la coda FIFO per area';
 
-    public function handle(): int
+    private NotificationService $notifications;
+
+    public function handle(NotificationService $notifications): int
     {
+        $this->notifications = $notifications;
+
         $this->advanceExpiredPhases();
         $this->promoteQueuedIssues();
 
@@ -57,6 +63,7 @@ class AdvanceIssues extends Command
                 'state' => Issue::STATE_CLOSED,
             ]);
 
+            $this->notifyPhaseChange($issue);
             $this->info("Issue #{$issue->id}: quorum di ammissione non raggiunto, rifiutata.");
 
             return;
@@ -68,6 +75,7 @@ class AdvanceIssues extends Command
             'phase_deadline_at' => now()->addDays(config('parelon.phase_days.discussion')),
         ]);
 
+        $this->notifyPhaseChange($issue);
         $this->info("Issue #{$issue->id}: ammessa, passa in discussione.");
     }
 
@@ -87,6 +95,7 @@ class AdvanceIssues extends Command
             'phase_deadline_at' => now()->addDays(config('parelon.phase_days.voting')),
         ]);
 
+        $this->notifyPhaseChange($issue);
         $this->info("Issue #{$issue->id}: passa al voto.");
     }
 
@@ -116,6 +125,7 @@ class AdvanceIssues extends Command
             'phase_deadline_at' => now()->addDays(config('parelon.phase_days.ballottaggio')),
         ]);
 
+        $this->notifyPhaseChange($issue);
         $this->info("Issue #{$issue->id}: nessuna maggioranza assoluta, si va al ballottaggio.");
     }
 
@@ -159,9 +169,15 @@ class AdvanceIssues extends Command
             'winning_initiative_id' => $winningInitiativeId,
         ]);
 
+        $this->notifyPhaseChange($issue);
         $this->info($winningInitiativeId
             ? "Issue #{$issue->id}: conclusa, vince l'initiative #{$winningInitiativeId}."
             : "Issue #{$issue->id}: conclusa senza un vincitore.");
+    }
+
+    private function notifyPhaseChange(Issue $issue): void
+    {
+        $this->notifications->notifyArea($issue->area, Notification::TYPE_PHASE_CHANGED, $issue);
     }
 
     private function promoteQueuedIssues(): void

@@ -5,20 +5,26 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreInitiativeRequest;
 use App\Models\Initiative;
 use App\Models\Issue;
+use App\Models\Notification;
+use App\Services\NotificationService;
 use Illuminate\Http\RedirectResponse;
 
 class InitiativeController extends Controller
 {
+    public function __construct(private NotificationService $notifications) {}
+
     public function store(StoreInitiativeRequest $request, Issue $issue): RedirectResponse
     {
         $this->authorizeMembership($issue);
 
-        Initiative::create([
+        $initiative = Initiative::create([
             'issue_id' => $issue->id,
             'author_id' => $request->user()->id,
             'title' => $request->string('title'),
             'body' => $request->string('body'),
         ]);
+
+        $this->notifications->notifyArea($issue->area, Notification::TYPE_NEW_INITIATIVE, $initiative, $request->user());
 
         return redirect()->route('issues.show', $issue)->with('status', 'initiative-created');
     }

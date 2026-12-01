@@ -5,6 +5,7 @@ namespace App\Models;
 use Database\Factories\MemberFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -65,6 +66,15 @@ class Member extends Authenticatable
     {
         return $this->belongsToMany(Area::class, 'area_member')
             ->withPivot('joined_at');
+    }
+
+    /**
+     * Le notifiche di dominio (Fase 8) — non quelle del canale
+     * "database" di Illuminate\Notifications\Notifiable, inutilizzato qui.
+     */
+    public function appNotifications(): HasMany
+    {
+        return $this->hasMany(Notification::class);
     }
 
     public function supportedInitiatives(): BelongsToMany

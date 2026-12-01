@@ -5,20 +5,28 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreAmendmentRequest;
 use App\Models\Amendment;
 use App\Models\Initiative;
+use App\Models\Notification;
+use App\Services\NotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class AmendmentController extends Controller
 {
+    public function __construct(private NotificationService $notifications) {}
+
     public function store(StoreAmendmentRequest $request, Initiative $initiative): RedirectResponse
     {
         $this->authorizeMembership($initiative);
 
-        Amendment::create([
+        $amendment = Amendment::create([
             'initiative_id' => $initiative->id,
             'author_id' => $request->user()->id,
             'body' => $request->string('body'),
         ]);
+
+        if ($initiative->author_id !== $request->user()->id) {
+            $this->notifications->notifyMember($initiative->author, Notification::TYPE_AMENDMENT_PROPOSED, $amendment);
+        }
 
         return redirect()->route('issues.show', $initiative->issue)->with('status', 'amendment-created');
     }

@@ -50,7 +50,7 @@ class IssueController extends Controller
         return view('issues.show', [
             'issue' => $issue->load([
                 'area', 'author', 'initiatives.author', 'initiatives.supporters',
-                'initiatives.amendments.supporters', 'committeePanels.opinion',
+                'initiatives.amendments.supporters', 'committeePanels.opinion', 'tags',
             ]),
         ]);
     }

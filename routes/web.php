@@ -7,7 +7,10 @@ use App\Http\Controllers\CommitteeOpinionController;
 use App\Http\Controllers\CommitteeRequestController;
 use App\Http\Controllers\InitiativeController;
 use App\Http\Controllers\IssueController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SearchController;
+use App\Http\Controllers\TagController;
 use App\Http\Controllers\VoteController;
 use Illuminate\Support\Facades\Route;
 
@@ -42,6 +45,14 @@ Route::middleware('auth')->group(function () {
 
     Route::post('issues/{issue}/committee-request', [CommitteeRequestController::class, 'store'])->name('committee-requests.store');
     Route::post('panels/{panel}/opinion', [CommitteeOpinionController::class, 'store'])->name('committee-opinions.store');
+
+    Route::post('issues/{issue}/tags', [TagController::class, 'store'])->name('tags.store');
+    Route::delete('issues/{issue}/tags/{tag}', [TagController::class, 'destroy'])->name('tags.destroy');
+
+    Route::get('search', [SearchController::class, 'index'])->name('search.index');
+
+    Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
