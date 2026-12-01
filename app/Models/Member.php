@@ -53,7 +53,10 @@ class Member extends Authenticatable
             'invite_code_expiry' => 'datetime',
             'activated_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'locked_until' => 'datetime',
+            'two_factor_confirmed_at' => 'datetime',
             'is_admin' => 'boolean',
+            'two_factor_enabled' => 'boolean',
         ];
     }
 

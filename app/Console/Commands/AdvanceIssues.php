@@ -6,6 +6,7 @@ use App\Models\Amendment;
 use App\Models\Area;
 use App\Models\Issue;
 use App\Models\Notification;
+use App\Services\AuditLogger;
 use App\Services\NotificationService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -24,9 +25,12 @@ class AdvanceIssues extends Command
 
     private NotificationService $notifications;
 
-    public function handle(NotificationService $notifications): int
+    private AuditLogger $auditLogger;
+
+    public function handle(NotificationService $notifications, AuditLogger $auditLogger): int
     {
         $this->notifications = $notifications;
+        $this->auditLogger = $auditLogger;
 
         $this->advanceExpiredPhases();
         $this->promoteQueuedIssues();
@@ -178,6 +182,7 @@ class AdvanceIssues extends Command
     private function notifyPhaseChange(Issue $issue): void
     {
         $this->notifications->notifyArea($issue->area, Notification::TYPE_PHASE_CHANGED, $issue);
+        $this->auditLogger->log('phase_advanced', $issue, payload: ['phase' => $issue->phase, 'state' => $issue->state]);
     }
 
     private function promoteQueuedIssues(): void

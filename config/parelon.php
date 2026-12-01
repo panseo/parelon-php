@@ -47,4 +47,20 @@ return [
         'amendments_per_initiative_per_week' => 1,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Sicurezza (Fase 10)
+    |--------------------------------------------------------------------------
+    |
+    | Blocco temporaneo dell'account dopo troppi tentativi di accesso
+    | falliti, tracciato sulla riga del membro (oltre al throttling per
+    | IP già fornito da Breeze).
+    |
+    */
+
+    'security' => [
+        'max_failed_logins' => (int) env('PARELON_MAX_FAILED_LOGINS', 5),
+        'lockout_minutes' => (int) env('PARELON_LOCKOUT_MINUTES', 15),
+    ],
+
 ];

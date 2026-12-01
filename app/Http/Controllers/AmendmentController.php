@@ -6,13 +6,17 @@ use App\Http\Requests\StoreAmendmentRequest;
 use App\Models\Amendment;
 use App\Models\Initiative;
 use App\Models\Notification;
+use App\Services\AuditLogger;
 use App\Services\NotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class AmendmentController extends Controller
 {
-    public function __construct(private NotificationService $notifications) {}
+    public function __construct(
+        private NotificationService $notifications,
+        private AuditLogger $auditLogger,
+    ) {}
 
     public function store(StoreAmendmentRequest $request, Initiative $initiative): RedirectResponse
     {
@@ -48,6 +52,8 @@ class AmendmentController extends Controller
             'accepted' => $data['accepted'],
             'decided_at' => now(),
         ]);
+
+        $this->auditLogger->log('amendment_decided', $amendment, auth()->user(), ['accepted' => $data['accepted']]);
 
         return redirect()->route('issues.show', $amendment->initiative->issue)->with('status', 'amendment-decided');
     }

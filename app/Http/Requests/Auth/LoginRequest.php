@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\Member;
+use App\Services\AuditLogger;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -42,8 +44,13 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
+        $member = Member::whereRaw('lower(email) = ?', [Str::lower($this->string('email'))])->first();
+
+        $this->ensureAccountIsNotLocked($member);
+
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
+            $this->registerFailedAttempt($member);
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
@@ -51,6 +58,54 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+
+        $member?->forceFill([
+            'failed_login_attempts' => 0,
+            'locked_until' => null,
+            'last_login_at' => now(),
+        ])->save();
+    }
+
+    /**
+     * Blocco a livello di account (oltre al throttling per IP sopra):
+     * tracciato sulla riga del membro, visibile e consultabile — non
+     * solo in una cache.
+     *
+     * @throws ValidationException
+     */
+    private function ensureAccountIsNotLocked(?Member $member): void
+    {
+        if (! $member || ! $member->locked_until || $member->locked_until->isPast()) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            'email' => trans('auth.throttle', [
+                'seconds' => now()->diffInSeconds($member->locked_until),
+                'minutes' => ceil(now()->diffInMinutes($member->locked_until)),
+            ]),
+        ]);
+    }
+
+    private function registerFailedAttempt(?Member $member): void
+    {
+        if (! $member) {
+            return;
+        }
+
+        $member->increment('failed_login_attempts');
+
+        $limit = config('parelon.security.max_failed_logins');
+
+        if ($member->failed_login_attempts >= $limit) {
+            $member->forceFill([
+                'locked_until' => now()->addMinutes(config('parelon.security.lockout_minutes')),
+            ])->save();
+
+            app(AuditLogger::class)->log('member_locked', $member, payload: [
+                'failed_login_attempts' => $member->failed_login_attempts,
+            ]);
+        }
     }
 
     /**

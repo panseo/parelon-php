@@ -6,6 +6,7 @@ use App\Models\Amendment;
 use App\Models\CommitteeOpinion;
 use App\Models\Initiative;
 use App\Models\Issue;
+use App\Models\Member;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 
@@ -31,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
             'initiative' => Initiative::class,
             'amendment' => Amendment::class,
             'committee_opinion' => CommitteeOpinion::class,
+            'member' => Member::class,
         ]);
     }
 }
