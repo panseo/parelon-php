@@ -39,6 +39,7 @@ class Member extends Authenticatable
         'password',
         'remember_token',
         'invite_code',
+        'two_factor_secret',
     ];
 
     /**
@@ -55,6 +56,7 @@ class Member extends Authenticatable
             'last_login_at' => 'datetime',
             'locked_until' => 'datetime',
             'two_factor_confirmed_at' => 'datetime',
+            'two_factor_secret' => 'encrypted',
             'is_admin' => 'boolean',
             'two_factor_enabled' => 'boolean',
         ];

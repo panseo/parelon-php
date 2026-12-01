@@ -6,6 +6,8 @@ use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\Auth\TwoFactorChallengeController;
+use App\Http\Controllers\Auth\TwoFactorController;
 use Illuminate\Support\Facades\Route;
 
 // No open self-registration: members are invited (see InviteMember console
@@ -33,9 +35,24 @@ Route::middleware('guest')->group(function () {
 
     Route::post('reset-password', [NewPasswordController::class, 'store'])
         ->name('password.store');
+
+    Route::get('two-factor-challenge', [TwoFactorChallengeController::class, 'create'])
+        ->name('two-factor.challenge.create');
+
+    Route::post('two-factor-challenge', [TwoFactorChallengeController::class, 'store'])
+        ->name('two-factor.challenge.store');
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('two-factor', [TwoFactorController::class, 'create'])
+        ->name('two-factor.create');
+
+    Route::post('two-factor', [TwoFactorController::class, 'store'])
+        ->name('two-factor.store');
+
+    Route::delete('two-factor', [TwoFactorController::class, 'destroy'])
+        ->name('two-factor.destroy');
+
     Route::get('confirm-password', [ConfirmablePasswordController::class, 'show'])
         ->name('password.confirm');
 

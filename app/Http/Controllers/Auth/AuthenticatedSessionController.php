@@ -26,6 +26,13 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
+        if (! Auth::check()) {
+            // Credenziali corrette ma secondo fattore in sospeso
+            // (LoginRequest::authenticate ha messo in sessione il membro
+            // in attesa, senza fare il login).
+            return redirect()->route('two-factor.challenge.create');
+        }
+
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard', absolute: false));

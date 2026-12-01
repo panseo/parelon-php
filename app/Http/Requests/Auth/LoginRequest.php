@@ -8,6 +8,7 @@ use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -48,7 +49,7 @@ class LoginRequest extends FormRequest
 
         $this->ensureAccountIsNotLocked($member);
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        if (! $member || ! Hash::check($this->string('password'), $member->password)) {
             RateLimiter::hit($this->throttleKey());
             $this->registerFailedAttempt($member);
 
@@ -59,7 +60,19 @@ class LoginRequest extends FormRequest
 
         RateLimiter::clear($this->throttleKey());
 
-        $member?->forceFill([
+        // Con il secondo fattore attivo, il login resta sospeso finché
+        // TwoFactorChallengeController non verifica il codice: niente
+        // Auth::login qui.
+        if ($member->two_factor_enabled) {
+            $this->session()->put('login.two_factor.member_id', $member->id);
+            $this->session()->put('login.two_factor.remember', $this->boolean('remember'));
+
+            return;
+        }
+
+        Auth::login($member, $this->boolean('remember'));
+
+        $member->forceFill([
             'failed_login_attempts' => 0,
             'locked_until' => null,
             'last_login_at' => now(),
