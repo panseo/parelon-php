@@ -48,7 +48,7 @@ class IssueController extends Controller
     public function show(Issue $issue): View
     {
         return view('issues.show', [
-            'issue' => $issue->load(['area', 'author', 'initiatives.author', 'initiatives.supporters']),
+            'issue' => $issue->load(['area', 'author', 'initiatives.author', 'initiatives.supporters', 'initiatives.amendments.supporters']),
         ]);
     }
 

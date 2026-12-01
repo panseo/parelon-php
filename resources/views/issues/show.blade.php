@@ -47,6 +47,40 @@
                                     </form>
                                 @endif
                             </div>
+
+                            @if (in_array($issue->phase, [\App\Models\Issue::PHASE_ADMISSION, \App\Models\Issue::PHASE_DISCUSSION]))
+                                <div class="mt-3 ml-4 border-l pl-4 space-y-2">
+                                    @foreach ($initiative->amendments as $amendment)
+                                        <div class="text-sm">
+                                            <p>{{ $amendment->body }}</p>
+                                            <p class="text-gray-500">
+                                                {{ __('sostegno medio') }}: {{ number_format($amendment->supporters->avg('pivot.level') ?? 0, 1) }}/5
+                                                @if ($amendment->isDecided())
+                                                    &middot; {{ $amendment->accepted ? __('accettato') : __('rifiutato') }}
+                                                @elseif ($initiative->author_id === auth()->id())
+                                                    &middot;
+                                                    <form method="POST" action="{{ route('amendments.decide', $amendment) }}" class="inline">
+                                                        @csrf
+                                                        <input type="hidden" name="accepted" value="1">
+                                                        <button class="underline">{{ __('accetta') }}</button>
+                                                    </form>
+                                                    <form method="POST" action="{{ route('amendments.decide', $amendment) }}" class="inline">
+                                                        @csrf
+                                                        <input type="hidden" name="accepted" value="0">
+                                                        <button class="underline">{{ __('rifiuta') }}</button>
+                                                    </form>
+                                                @endif
+                                            </p>
+                                        </div>
+                                    @endforeach
+
+                                    <form method="POST" action="{{ route('amendments.store', $initiative) }}" class="flex gap-2">
+                                        @csrf
+                                        <x-text-input name="body" placeholder="{{ __('Proponi un emendamento') }}" class="flex-1 text-sm" />
+                                        <button class="underline text-sm">{{ __('Invia') }}</button>
+                                    </form>
+                                </div>
+                            @endif
                         </li>
                     @endforeach
                 </ul>

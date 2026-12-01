@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AreaController;
 use App\Http\Controllers\Admin\UnitController;
+use App\Http\Controllers\AmendmentController;
 use App\Http\Controllers\InitiativeController;
 use App\Http\Controllers\IssueController;
 use App\Http\Controllers\ProfileController;
@@ -32,6 +33,10 @@ Route::middleware('auth')->group(function () {
     Route::delete('issues/{issue}/initiatives/{initiative}/support', [InitiativeController::class, 'unsupport'])->name('initiatives.unsupport');
 
     Route::post('issues/{issue}/vote', [VoteController::class, 'store'])->name('votes.store');
+
+    Route::post('initiatives/{initiative}/amendments', [AmendmentController::class, 'store'])->name('amendments.store');
+    Route::post('amendments/{amendment}/decide', [AmendmentController::class, 'decide'])->name('amendments.decide');
+    Route::post('amendments/{amendment}/support', [AmendmentController::class, 'support'])->name('amendments.support');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {

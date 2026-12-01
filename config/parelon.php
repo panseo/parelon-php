@@ -44,6 +44,7 @@ return [
     'rate_limits' => [
         'issues_per_area_per_week' => 1,
         'initiatives_per_issue_per_week' => 1,
+        'amendments_per_initiative_per_week' => 1,
     ],
 
 ];

@@ -49,4 +49,9 @@ class Initiative extends Model
     {
         return $this->hasMany(Vote::class);
     }
+
+    public function amendments(): HasMany
+    {
+        return $this->hasMany(Amendment::class);
+    }
 }

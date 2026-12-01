@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Amendment;
 use App\Models\Area;
 use App\Models\Issue;
 use Illuminate\Console\Command;
@@ -72,6 +73,14 @@ class AdvanceIssues extends Command
 
     private function startVoting(Issue $issue): void
     {
+        $rejected = Amendment::whereIn('initiative_id', $issue->initiatives()->pluck('id'))
+            ->whereNull('accepted')
+            ->update(['accepted' => false, 'decided_at' => now()]);
+
+        if ($rejected > 0) {
+            $this->info("Issue #{$issue->id}: {$rejected} emendamento/i non deciso/i, rifiutato/i automaticamente.");
+        }
+
         $issue->update([
             'phase' => Issue::PHASE_VOTING,
             'phase_started_at' => now(),
