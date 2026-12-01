@@ -1,0 +1,73 @@
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ $issue->title }}</h2>
+    </x-slot>
+
+    <div class="py-12">
+        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
+                <p class="text-sm text-gray-500">
+                    {{ __('Area') }}: {{ $issue->area->name }}
+                    &middot; {{ __('Fase') }}: <span class="font-medium">{{ $issue->phase }}</span>
+                    &middot; {{ __('Stato') }}: {{ $issue->state }}
+                    @if ($issue->phase_deadline_at)
+                        &middot; {{ __('Scadenza') }}: {{ $issue->phase_deadline_at->format('d/m/Y H:i') }}
+                    @endif
+                </p>
+                <p class="mt-4">{{ $issue->description }}</p>
+            </div>
+
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-medium">{{ __('Initiative') }}</h3>
+                    <a href="#new-initiative" class="underline text-sm">{{ __('Proponi una initiative') }}</a>
+                </div>
+
+                <ul class="divide-y">
+                    @foreach ($issue->initiatives as $initiative)
+                        <li class="py-3">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="font-medium">{{ $initiative->title }}</p>
+                                    <p class="text-sm text-gray-500">{{ __('di') }} {{ $initiative->author->name }} {{ $initiative->author->surname }} &middot; {{ $initiative->supporters->count() }} {{ __('sostenitori') }}</p>
+                                </div>
+
+                                @if (in_array($issue->phase, [\App\Models\Issue::PHASE_ADMISSION, \App\Models\Issue::PHASE_DISCUSSION]))
+                                    <form method="POST" action="{{ route('initiatives.support', [$issue, $initiative]) }}">
+                                        @csrf
+                                        <button class="underline text-sm">{{ __('Sostieni') }}</button>
+                                    </form>
+                                @endif
+
+                                @if ($issue->isOpenForVoting())
+                                    <form method="POST" action="{{ route('votes.store', $issue) }}">
+                                        @csrf
+                                        <input type="hidden" name="initiative_id" value="{{ $initiative->id }}">
+                                        <button class="underline text-sm">{{ __('Vota') }}</button>
+                                    </form>
+                                @endif
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+
+                @if (in_array($issue->phase, [\App\Models\Issue::PHASE_ADMISSION, \App\Models\Issue::PHASE_DISCUSSION]))
+                    <form id="new-initiative" method="POST" action="{{ route('initiatives.store', $issue) }}" class="mt-6 space-y-4">
+                        @csrf
+                        <div>
+                            <x-input-label for="title" :value="__('Titolo della initiative')" />
+                            <x-text-input id="title" name="title" class="block mt-1 w-full" :value="old('title')" required />
+                            <x-input-error :messages="$errors->get('title')" class="mt-2" />
+                        </div>
+                        <div>
+                            <x-input-label for="body" :value="__('Testo')" />
+                            <textarea id="body" name="body" class="block mt-1 w-full border-gray-300 rounded-md shadow-sm">{{ old('body') }}</textarea>
+                            <x-input-error :messages="$errors->get('body')" class="mt-2" />
+                        </div>
+                        <x-primary-button>{{ __('Proponi') }}</x-primary-button>
+                    </form>
+                @endif
+            </div>
+        </div>
+    </div>
+</x-app-layout>

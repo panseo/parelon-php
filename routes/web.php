@@ -2,7 +2,10 @@
 
 use App\Http\Controllers\Admin\AreaController;
 use App\Http\Controllers\Admin\UnitController;
+use App\Http\Controllers\InitiativeController;
+use App\Http\Controllers\IssueController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\VoteController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -17,6 +20,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('areas/{area}/issues/create', [IssueController::class, 'create'])->name('issues.create');
+    Route::post('areas/{area}/issues', [IssueController::class, 'store'])->name('issues.store');
+    Route::get('issues/{issue}', [IssueController::class, 'show'])->name('issues.show');
+
+    Route::post('issues/{issue}/initiatives', [InitiativeController::class, 'store'])->name('initiatives.store');
+    Route::post('issues/{issue}/initiatives/{initiative}/support', [InitiativeController::class, 'support'])->name('initiatives.support');
+    Route::delete('issues/{issue}/initiatives/{initiative}/support', [InitiativeController::class, 'unsupport'])->name('initiatives.unsupport');
+
+    Route::post('issues/{issue}/vote', [VoteController::class, 'store'])->name('votes.store');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {

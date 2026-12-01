@@ -66,4 +66,10 @@ class Member extends Authenticatable
         return $this->belongsToMany(Area::class, 'area_member')
             ->withPivot('joined_at');
     }
+
+    public function supportedInitiatives(): BelongsToMany
+    {
+        return $this->belongsToMany(Initiative::class, 'initiative_supporters')
+            ->withPivot('created_at');
+    }
 }
